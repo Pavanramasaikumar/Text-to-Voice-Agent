@@ -1,0 +1,193 @@
+{
+  "name": "text to voice",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -784,
+        192
+      ],
+      "id": "48da3730-5ca6-454d-b906-0896d71b68c2",
+      "name": "Telegram Trigger",
+      "webhookId": "0929ebb8-0605-4811-b7bb-7c64b4376ec5",
+      "credentials": {
+        "telegramApi": {
+          "id": "3VqqN33HAyfltu6v",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        192
+      ],
+      "id": "33705f76-04cb-4893-ad83-fa6935fbb282",
+      "name": "Send an audio file",
+      "webhookId": "fd624e80-d639-4d39-bee7-49604a431fab",
+      "credentials": {
+        "telegramApi": {
+          "id": "3VqqN33HAyfltu6v",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ JSON.parse($json['data']).file }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        192
+      ],
+      "id": "66f8d561-31a1-45dc-884a-c9d9866022be",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52cec819-44aa-4369-8a3a-d4340275a56b",
+              "name": "status",
+              "value": "={{ JSON.parse($json['data']).status }}",
+              "type": "string"
+            },
+            {
+              "id": "14fcaea4-4a25-45c4-a155-4b0627298c24",
+              "name": "file",
+              "value": "={{ JSON.parse($json['data']).file }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -384,
+        192
+      ],
+      "id": "3d97fccd-dd9c-445c-b932-1b46b72b23c3",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://speechgen.io/index.php?r=api/text",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "52d1e71d-24c0-4064-a33d-b12fd2d0f2b6"
+            },
+            {
+              "name": "email",
+              "value": "sirigineedisomeswari2008@gmail.com"
+            },
+            {
+              "name": "voice",
+              "value": "Joanna plus"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "format",
+              "value": "mp3"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        192
+      ],
+      "id": "cfdbfeb6-56f3-4c7b-8403-444b247d5f21",
+      "name": "HTTP Request6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request7": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c8d41c93-baab-481e-ad27-11c6a0a6e6d1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cdf5972a74688b67e2a339916587154cd069275bc677d1b0a21ca18110079023"
+  },
+  "id": "AgWXHkblkuUjFfF4",
+  "tags": []
+}
